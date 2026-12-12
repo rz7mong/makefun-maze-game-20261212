@@ -169,7 +169,6 @@ function updateGame(dt) {
 function drawGame() {
   ctx.fillStyle = "#071d1c";
   ctx.fillRect(0, 0, VIEW.width, VIEW.height);
-  drawRunHud(ctx, state);
   if (state.fullMap) {
     drawFullMapOverlay(ctx, state);
   } else {
@@ -182,6 +181,8 @@ function drawGame() {
       state.nextButton = null;
     }
   }
+  // HUD last (above the hedge) so the OIL LOW banner overlays the maze.
+  drawRunHud(ctx, state);
   drawToolBar(ctx, state);
   if (state.title) drawTitleGate(ctx, state);
 }

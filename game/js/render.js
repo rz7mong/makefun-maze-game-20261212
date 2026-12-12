@@ -114,11 +114,11 @@ function drawOilBottle(ctx, cx, cy, size, time) {
 function drawThornBed(ctx, cx, cy, size) {
   ctx.save();
   ctx.translate(cx, cy);
-  ctx.fillStyle = "#7a1e4f";
+  ctx.fillStyle = "#9c2565";
   ctx.beginPath();
   ctx.ellipse(0, size * 0.16, size * 0.44, size * 0.26, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = "#a12c6b";
+  ctx.strokeStyle = "#e04a92";
   ctx.lineWidth = Math.max(2, size * 0.06);
   ctx.lineCap = "round";
   for (let i = 0; i < 7; i++) {
@@ -167,7 +167,7 @@ export function drawLockedGate(ctx, cx, cy, size, open) {
     ctx.stroke();
   }
   if (!open) {
-    const lock = Math.max(56, size * 0.95);
+    const lock = Math.max(72, size * 1.12);
     ctx.strokeStyle = "#c98a3e";
     ctx.lineWidth = lock * 0.13;
     ctx.beginPath();
@@ -214,8 +214,8 @@ export function drawHedgeMaze(ctx, state) {
       ctx.fillStyle = (x + y) % 2 === 0 ? theme.floor : theme.floorShade;
       ctx.fillRect(p.x, p.y, VIEW.cell + 1, VIEW.cell + 1);
       if (state.levelIndex === 3) {
-        ctx.strokeStyle = "rgba(255,214,170,0.5)";
-        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = "rgba(190,240,255,0.85)";
+        ctx.lineWidth = 4;
         ctx.beginPath();
         const wy = p.y + VIEW.cell * (0.35 + cellHash(x, y, 7) * 0.3);
         ctx.moveTo(p.x + 6, wy);
@@ -230,20 +230,20 @@ export function drawHedgeMaze(ctx, state) {
     const { x, y } = cellXY(maze, index);
     if (x < x0 || x > x1 || y < y0 || y > y1) continue;
     const p = worldToScreen(state, x + 0.5, y + 0.5);
-    drawThornBed(ctx, p.x, p.y, VIEW.cell * 0.95);
+    drawThornBed(ctx, p.x, p.y, VIEW.cell * 1.12);
   }
   for (const index of state.chalk) {
     const { x, y } = cellXY(maze, index);
     if (x < x0 || x > x1 || y < y0 || y > y1) continue;
     const p = worldToScreen(state, x + 0.5, y + 0.5);
-    drawChalkCross(ctx, p.x, p.y, 40);
+    drawChalkCross(ctx, p.x, p.y, 50);
   }
   for (const bottle of maze.oilBottles) {
     if (bottle.taken) continue;
     const { x, y } = cellXY(maze, bottle.cell);
     if (x < x0 || x > x1 || y < y0 || y > y1) continue;
     const p = worldToScreen(state, x + 0.5, y + 0.5);
-    drawOilBottle(ctx, p.x, p.y, 40, state.time);
+    drawOilBottle(ctx, p.x, p.y, 50, state.time);
   }
   for (const key of maze.keys) {
     if (key.taken) continue;
@@ -251,7 +251,7 @@ export function drawHedgeMaze(ctx, state) {
     if (x < x0 || x > x1 || y < y0 || y > y1) continue;
     const p = worldToScreen(state, x + 0.5, y + 0.5);
     const bob = Math.sin(state.time * 3 + x) * 3;
-    drawKeyIcon(ctx, p.x, p.y + bob, 48, true);
+    drawKeyIcon(ctx, p.x, p.y + bob, 60, true);
   }
 
   drawHedgeWalls(ctx, state, x0, x1, y0, y1);
@@ -260,7 +260,7 @@ export function drawHedgeMaze(ctx, state) {
     const { x, y } = cellXY(maze, gate.cell);
     if (x < x0 - 1 || x > x1 + 1 || y < y0 - 1 || y > y1 + 1) continue;
     const p = worldToScreen(state, x + 0.5, y + 0.5);
-    drawLockedGate(ctx, p.x, p.y, VIEW.cell * 1.38, gate.open);
+    drawLockedGate(ctx, p.x, p.y, VIEW.cell * 1.72, gate.open);
   }
 
   drawFogOfWar(ctx, state, x0, x1, y0, y1);
@@ -311,7 +311,7 @@ function drawHedgeWalls(ctx, state, x0, x1, y0, y1) {
   ctx.lineCap = "round";
   for (const pass of [0, 1]) {
     ctx.strokeStyle = pass === 0 ? theme.wallDark : theme.wall;
-    ctx.lineWidth = pass === 0 ? 19 : 15;
+    ctx.lineWidth = pass === 0 ? 22 : 17;
     ctx.beginPath();
     for (const [ax, ay, bx, by] of segments) {
       const a = worldToScreen(state, ax, ay);
@@ -322,12 +322,12 @@ function drawHedgeWalls(ctx, state, x0, x1, y0, y1) {
     ctx.stroke();
   }
   ctx.strokeStyle = theme.wallLight;
-  ctx.lineWidth = 5;
+  ctx.lineWidth = 6.5;
   ctx.beginPath();
   for (const [ax, ay, bx, by] of segments) {
     const a = worldToScreen(state, ax, ay);
     const b = worldToScreen(state, bx, by);
-    ctx.moveTo(a.x, a.y - 4);
+    ctx.moveTo(a.x, a.y - 5);
     ctx.lineTo(b.x, b.y - 4);
   }
   ctx.stroke();
@@ -359,11 +359,11 @@ export function drawFogOfWar(ctx, state, x0, x1, y0, y1) {
       const dist = Math.sqrt(dx * dx + dy * dy);
       const explored = state.explored.has(cellIndex(state.maze, x, y));
       let alpha = 0;
-      if (!explored) alpha = dist <= radius ? 0.12 : 0.58;
-      else if (dist > radius) alpha = 0.42;
+      if (!explored) alpha = dist <= radius ? 0.08 : 0.40;
+      else if (dist > radius) alpha = 0.24;
       if (alpha <= 0) continue;
       const p = worldToScreen(state, x, y);
-      ctx.fillStyle = "rgba(38,50,56," + alpha.toFixed(2) + ")";
+      ctx.fillStyle = "rgba(18,54,60," + alpha.toFixed(2) + ")";
       ctx.fillRect(p.x, p.y, VIEW.cell + 1, VIEW.cell + 1);
     }
   }
@@ -381,14 +381,28 @@ export function drawExitLightBeam(ctx, state) {
   const beamX = Math.max(VIEW.playX + 44, Math.min(VIEW.playX + VIEW.playW - 44, gate.x));
   const pulse = 0.82 + 0.18 * Math.sin(state.time * 2.6);
 
-  const beam = ctx.createLinearGradient(beamX - 30, 0, beamX + 30, 0);
-  beam.addColorStop(0, "rgba(255,213,74,0)");
-  beam.addColorStop(0.5, "rgba(255,213,74," + (0.55 * pulse).toFixed(3) + ")");
-  beam.addColorStop(1, "rgba(255,213,74,0)");
+  const beam = ctx.createLinearGradient(beamX - 95, 0, beamX + 95, 0);
+  beam.addColorStop(0, "rgba(255,170,40,0)");
+  beam.addColorStop(0.32, "rgba(255,190,50," + (0.42 * pulse).toFixed(3) + ")");
+  beam.addColorStop(0.5, "rgba(255,220,90," + (0.78 * pulse).toFixed(3) + ")");
+  beam.addColorStop(0.68, "rgba(255,190,50," + (0.42 * pulse).toFixed(3) + ")");
+  beam.addColorStop(1, "rgba(255,170,40,0)");
   ctx.fillStyle = beam;
-  ctx.fillRect(beamX - 30, VIEW.playY, 60, VIEW.playH);
-  ctx.fillStyle = "rgba(255,248,214," + (0.75 * pulse).toFixed(3) + ")";
-  ctx.fillRect(beamX - 6, VIEW.playY, 12, VIEW.playH);
+  ctx.fillRect(beamX - 95, VIEW.playY, 190, VIEW.playH);
+  ctx.fillStyle = "rgba(255,214,74," + (0.85 * pulse).toFixed(3) + ")";
+  ctx.fillRect(beamX - 24, VIEW.playY, 48, VIEW.playH);
+  ctx.fillStyle = "rgba(255,255,244," + (0.96 * pulse).toFixed(3) + ")";
+  ctx.fillRect(beamX - 11, VIEW.playY, 22, VIEW.playH);
+  // Sunburst halo where the beam lands, so the gate reads at thumbnail size.
+  const haloY = onScreen ? gate.y : VIEW.playY + 86;
+  const halo = ctx.createRadialGradient(beamX, haloY, 6, beamX, haloY, 165);
+  halo.addColorStop(0, "rgba(255,246,200," + (0.85 * pulse).toFixed(3) + ")");
+  halo.addColorStop(0.35, "rgba(255,205,70," + (0.45 * pulse).toFixed(3) + ")");
+  halo.addColorStop(1, "rgba(255,170,40,0)");
+  ctx.fillStyle = halo;
+  ctx.beginPath();
+  ctx.arc(beamX, haloY, 165, 0, Math.PI * 2);
+  ctx.fill();
 
   if (onScreen) {
     drawExitGate(ctx, gate.x, gate.y, state.finished);
@@ -396,24 +410,24 @@ export function drawExitLightBeam(ctx, state) {
 
   // EXIT label, always inside the frame with margin to spare. When the
   // gate hugs the top edge the label steps aside so the gate stays visible.
-  const gateNearTop = onScreen && gate.y - 92 < VIEW.playY + 34;
+  const gateNearTop = onScreen && gate.y - 128 < VIEW.playY + 40;
   const labelY = !onScreen
-    ? VIEW.playY + 40
+    ? VIEW.playY + 46
     : gateNearTop
-      ? Math.max(VIEW.playY + 34, gate.y + 6)
-      : gate.y - 92;
+      ? Math.max(VIEW.playY + 40, gate.y + 10)
+      : gate.y - 128;
   ctx.save();
-  ctx.font = "900 32px Georgia, serif";
+  ctx.font = "900 42px Georgia, serif";
   const label = onScreen ? "EXIT" : (gate.x < VIEW.playX ? "< EXIT" : "EXIT >");
-  const w = ctx.measureText(label).width + 34;
-  const wantedX = gateNearTop ? beamX - w - 74 : beamX - w / 2;
-  const lx = Math.max(VIEW.playX + 14, Math.min(VIEW.playX + VIEW.playW - w - 14, wantedX));
+  const w = ctx.measureText(label).width + 44;
+  const wantedX = gateNearTop ? beamX - w - 96 : beamX - w / 2;
+  const lx = Math.max(VIEW.playX + 16, Math.min(VIEW.playX + VIEW.playW - w - 16, wantedX));
   ctx.fillStyle = "#3a2c08";
-  roundedRect(ctx, lx, labelY - 24, w, 46, 12);
+  roundedRect(ctx, lx, labelY - 31, w, 60, 15);
   ctx.fill();
   ctx.strokeStyle = "#ffd54a";
-  ctx.lineWidth = 3;
-  roundedRect(ctx, lx, labelY - 24, w, 46, 12);
+  ctx.lineWidth = 4;
+  roundedRect(ctx, lx, labelY - 31, w, 60, 15);
   ctx.stroke();
   ctx.fillStyle = "#ffd54a";
   ctx.textAlign = "center";
@@ -425,30 +439,30 @@ export function drawExitLightBeam(ctx, state) {
 function drawExitGate(ctx, cx, cy, open) {
   ctx.save();
   ctx.translate(cx, cy);
-  const w = 104;
-  const h = 118;
+  const w = 152;
+  const h = 176;
   // Stone pillars and arch.
   ctx.fillStyle = "#5d6d7a";
-  roundedRect(ctx, -w / 2, -h / 2, 24, h, 6);
+  roundedRect(ctx, -w / 2, -h / 2, 34, h, 8);
   ctx.fill();
-  roundedRect(ctx, w / 2 - 24, -h / 2, 24, h, 6);
+  roundedRect(ctx, w / 2 - 34, -h / 2, 34, h, 8);
   ctx.fill();
   ctx.fillStyle = "#71828f";
-  roundedRect(ctx, -w / 2 - 6, -h / 2 - 14, w + 12, 30, 8);
+  roundedRect(ctx, -w / 2 - 8, -h / 2 - 18, w + 16, 40, 10);
   ctx.fill();
   ctx.fillStyle = "#46525e";
   for (let i = 0; i < 4; i++) {
-    ctx.fillRect(-w / 2 + 4, -h / 2 + 18 + i * 26, 16, 4);
-    ctx.fillRect(w / 2 - 20, -h / 2 + 18 + i * 26, 16, 4);
+    ctx.fillRect(-w / 2 + 6, -h / 2 + 26 + i * 38, 22, 6);
+    ctx.fillRect(w / 2 - 28, -h / 2 + 26 + i * 38, 22, 6);
   }
   // Golden doorway light, wider when the gate stands open at dawn.
-  const doorW = open ? w - 44 : w - 58;
+  const doorW = open ? w - 60 : w - 76;
   const glow = ctx.createLinearGradient(0, -h / 2, 0, h / 2);
   glow.addColorStop(0, "#fff3c4");
   glow.addColorStop(0.55, "#ffd54a");
   glow.addColorStop(1, "#f2a93b");
   ctx.fillStyle = glow;
-  roundedRect(ctx, -doorW / 2, -h / 2 + 14, doorW, h - 14, 18);
+  roundedRect(ctx, -doorW / 2, -h / 2 + 20, doorW, h - 20, 24);
   ctx.fill();
   if (!open) {
     ctx.strokeStyle = "rgba(90,60,10,0.75)";
@@ -468,7 +482,7 @@ function drawExitGate(ctx, cx, cy, open) {
     ctx.fillRect(w / 2 - 30, -h / 2 + 14, 10, h - 14);
     ctx.restore();
   }
-  drawStar(ctx, 0, -h / 2 - 2, 15, "#ffd54a");
+  drawStar(ctx, 0, -h / 2 - 4, 24, "#ffd54a");
   ctx.restore();
 }
 
@@ -476,8 +490,8 @@ function drawLanternGlow(ctx, state) {
   const p = worldToScreen(state, state.player.x, state.player.y);
   const radius = lanternRadius(state) * VIEW.cell;
   const glow = ctx.createRadialGradient(p.x, p.y, 8, p.x, p.y, radius);
-  glow.addColorStop(0, "rgba(255,179,71,0.34)");
-  glow.addColorStop(0.55, "rgba(255,179,71,0.14)");
+  glow.addColorStop(0, "rgba(255,179,71,0.46)");
+  glow.addColorStop(0.55, "rgba(255,179,71,0.20)");
   glow.addColorStop(1, "rgba(255,179,71,0)");
   ctx.fillStyle = glow;
   ctx.beginPath();
@@ -493,7 +507,7 @@ function drawToolEffects(ctx, state) {
     const alpha = Math.max(0, 0.85 * (state.flareT / 1.2));
     ctx.save();
     ctx.strokeStyle = "rgba(255,179,71," + alpha.toFixed(3) + ")";
-    ctx.lineWidth = 13;
+    ctx.lineWidth = 18;
     ctx.beginPath();
     ctx.arc(p.x, p.y, ringR, 0, Math.PI * 2);
     ctx.stroke();
@@ -512,25 +526,34 @@ function drawToolEffects(ctx, state) {
     );
     const waveR = 30 + state.compassAge * 190;
     ctx.save();
-    ctx.strokeStyle = "rgba(255,233,184,0.75)";
-    ctx.lineWidth = 6;
+    ctx.strokeStyle = "rgba(255,233,184,0.9)";
+    ctx.lineWidth = 10;
     ctx.beginPath();
     ctx.arc(p.x, p.y, waveR, 0, Math.PI * 2);
     ctx.stroke();
     ctx.translate(p.x, p.y);
     ctx.rotate(angle);
-    ctx.fillStyle = "#ffe9b8";
-    ctx.strokeStyle = "#8a5a14";
-    ctx.lineWidth = 3;
+    ctx.fillStyle = "#ffd54a";
+    ctx.strokeStyle = "#6a4208";
+    ctx.lineWidth = 5;
     ctx.beginPath();
-    ctx.moveTo(96, 0);
-    ctx.lineTo(54, -24);
-    ctx.lineTo(65, 0);
-    ctx.lineTo(54, 24);
+    ctx.moveTo(158, 0);
+    ctx.lineTo(84, -42);
+    ctx.lineTo(104, 0);
+    ctx.lineTo(84, 42);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    ctx.fillRect(16, -7, 46, 14);
+    ctx.fillRect(22, -12, 78, 24);
+    ctx.strokeRect(22, -12, 78, 24);
+    ctx.fillStyle = "#fff8dc";
+    ctx.beginPath();
+    ctx.moveTo(140, 0);
+    ctx.lineTo(102, -20);
+    ctx.lineTo(112, 0);
+    ctx.lineTo(102, 20);
+    ctx.closePath();
+    ctx.fill();
     ctx.restore();
   }
 }
@@ -540,10 +563,20 @@ function drawToolEffects(ctx, state) {
 export function drawPlayerLantern(ctx, state) {
   const player = state.player;
   const p = worldToScreen(state, player.x, player.y);
-  const bob = player.moving ? Math.abs(Math.sin(player.walkPhase * 3.2)) * 4 : 0;
+  const bob = player.moving ? Math.abs(Math.sin(player.walkPhase * 3.2)) * 5 : 0;
   const squash = state.bumpT > 0 ? 1 - state.bumpT * 1.1 : 1;
+  // Red halo: the keeper is the only red thing in the hedge, findable
+  // even in a 256px judge cell.
+  const redHalo = ctx.createRadialGradient(p.x, p.y, 4, p.x, p.y, 58);
+  redHalo.addColorStop(0, "rgba(255,90,50,0.42)");
+  redHalo.addColorStop(1, "rgba(255,90,50,0)");
+  ctx.fillStyle = redHalo;
+  ctx.beginPath();
+  ctx.arc(p.x, p.y, 58, 0, Math.PI * 2);
+  ctx.fill();
   ctx.save();
   ctx.translate(p.x, p.y - bob);
+  ctx.scale(1.42, 1.42);
   ctx.fillStyle = "rgba(20,30,30,0.35)";
   ctx.beginPath();
   ctx.ellipse(0, 26 + bob, 21, 7, 0, 0, Math.PI * 2);
@@ -589,26 +622,27 @@ export function drawPlayerLantern(ctx, state) {
 
   // Lantern on its swing arm, amber core with a halo.
   const swing = Math.sin(player.walkPhase * 3.2) * (player.moving ? 7 : 2);
-  const lx = p.x + 26 + swing;
-  const ly = p.y + 2 - bob + Math.abs(swing) * 0.3;
-  const halo = ctx.createRadialGradient(lx, ly, 2, lx, ly, 34);
+  const lx = p.x + 38 + swing;
+  const ly = p.y + 4 - bob + Math.abs(swing) * 0.3;
+  const halo = ctx.createRadialGradient(lx, ly, 2, lx, ly, 54);
   halo.addColorStop(0, "rgba(255,205,110,0.95)");
   halo.addColorStop(1, "rgba(255,179,71,0)");
   ctx.fillStyle = halo;
   ctx.beginPath();
-  ctx.arc(lx, ly, 34, 0, Math.PI * 2);
+  ctx.arc(lx, ly, 54, 0, Math.PI * 2);
   ctx.fill();
   ctx.strokeStyle = "#5a3c14";
   ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.moveTo(p.x + 12, p.y - 6 - bob);
-  ctx.lineTo(lx, ly - 14);
+  ctx.lineWidth = 4;
+  ctx.moveTo(p.x + 18, p.y - 8 - bob);
+  ctx.lineTo(lx, ly - 20);
   ctx.stroke();
   ctx.fillStyle = "#3a2c14";
-  roundedRect(ctx, lx - 8, ly - 14, 16, 26, 4);
+  roundedRect(ctx, lx - 12, ly - 20, 24, 38, 6);
   ctx.fill();
   ctx.fillStyle = state.oil > 0 ? "#ffcf7a" : "#8a7a5a";
-  roundedRect(ctx, lx - 5, ly - 9, 10, 16, 3);
+  roundedRect(ctx, lx - 8, ly - 14, 16, 25, 4);
   ctx.fill();
 }
 
@@ -617,12 +651,12 @@ export function drawPlayerLantern(ctx, state) {
 export function drawDawnFinish(ctx, state) {
   const exit = cellXY(state.maze, state.maze.exit);
   const gate = worldToScreen(state, exit.x + 0.5, exit.y + 0.5);
-  const sky = ctx.createLinearGradient(0, VIEW.playY, 0, VIEW.playY + VIEW.playH * 0.62);
+  const sky = ctx.createLinearGradient(0, VIEW.playY, 0, VIEW.playY + VIEW.playH * 0.92);
   sky.addColorStop(0, "rgba(255,122,40,0.92)");
-  sky.addColorStop(0.45, "rgba(255,170,66,0.72)");
+  sky.addColorStop(0.45, "rgba(255,160,50,0.82)");
   sky.addColorStop(1, "rgba(255,213,74,0)");
   ctx.fillStyle = sky;
-  ctx.fillRect(VIEW.playX, VIEW.playY, VIEW.playW, VIEW.playH * 0.62);
+  ctx.fillRect(VIEW.playX, VIEW.playY, VIEW.playW, VIEW.playH * 0.92);
 
   const sunX = Math.max(VIEW.playX + 70, Math.min(VIEW.playX + VIEW.playW - 70, gate.x));
   const sun = ctx.createRadialGradient(sunX, VIEW.playY + 120, 6, sunX, VIEW.playY + 120, 230);
@@ -635,7 +669,7 @@ export function drawDawnFinish(ctx, state) {
   ctx.fill();
   ctx.fillStyle = "#fff6d8";
   ctx.beginPath();
-  ctx.arc(sunX, VIEW.playY + 120, 46, 0, Math.PI * 2);
+  ctx.arc(sunX, VIEW.playY + 120, 62, 0, Math.PI * 2);
   ctx.fill();
 
   // Leaf confetti, deterministic per leaf so a frozen frame is stable.

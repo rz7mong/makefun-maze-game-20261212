@@ -37,9 +37,9 @@ export const MAZE_LEVELS = [
     cols: 35, rows: 25, seed: 1001,
     lantern: 2.8, keys: 1, thorns: 26, oilBottles: 3,
     theme: {
-      wall: "#2c4256", wallLight: "#4a6b84", wallDark: "#1a2c3c",
-      floor: "#b87347", floorShade: "#96582f", fog: "#1d2a36",
-      sky: "#24384c", accent: "#e08a4c",
+      wall: "#2f5a78", wallLight: "#6fa3c4", wallDark: "#1d3d54",
+      floor: "#e8b478", floorShade: "#cf9257", fog: "#1d2a36",
+      sky: "#33566e", accent: "#e08a4c",
     },
   },
   {

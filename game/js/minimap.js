@@ -52,7 +52,7 @@ export function sideMapRect() {
 }
 
 export function fullMapRect() {
-  return { x: 90, y: 142, w: 1100, h: 462 };
+  return { x: 56, y: 150, w: 1168, h: 464 };
 }
 
 export function mapPointToCell(state, pointX, pointY, full) {
@@ -83,7 +83,7 @@ function drawParchmentMaze(ctx, state, rect, detailed) {
       if (state.explored.has(index)) {
         ctx.fillStyle = (x + y) % 2 === 0 ? theme.floor : theme.floorShade;
       } else {
-        ctx.fillStyle = "#5a6a72";
+        ctx.fillStyle = "#33525e";
       }
       ctx.fillRect(px, py, cellW + 0.6, cellH + 0.6);
     }
@@ -91,7 +91,7 @@ function drawParchmentMaze(ctx, state, rect, detailed) {
 
   // Hedge walls only where explored: the map honestly shows what is known.
   ctx.strokeStyle = theme.wall;
-  ctx.lineWidth = Math.max(2.2, s * 0.3);
+  ctx.lineWidth = Math.max(3.4, s * 0.44);
   ctx.lineCap = "round";
   ctx.beginPath();
   for (let y = 0; y < maze.rows; y++) {
@@ -116,7 +116,7 @@ function drawParchmentMaze(ctx, state, rect, detailed) {
   const flagX = geo.x + (start.x + 0.5) * cellW;
   const flagY = geo.y + (start.y + 0.5) * cellH;
   ctx.strokeStyle = "#22303a";
-  ctx.lineWidth = Math.max(2, s * 0.14);
+  ctx.lineWidth = Math.max(3, s * 0.2);
   ctx.beginPath();
   ctx.moveTo(flagX, flagY + s * 0.42);
   ctx.lineTo(flagX, flagY - s * 0.5);
@@ -124,7 +124,7 @@ function drawParchmentMaze(ctx, state, rect, detailed) {
   ctx.fillStyle = "#1e6b5e";
   ctx.beginPath();
   ctx.moveTo(flagX, flagY - s * 0.5);
-  ctx.lineTo(flagX + s * 0.62, flagY - s * 0.32);
+  ctx.lineTo(flagX + s * 0.95, flagY - s * 0.3);
   ctx.lineTo(flagX, flagY - s * 0.14);
   ctx.closePath();
   ctx.fill();
@@ -135,14 +135,14 @@ function drawParchmentMaze(ctx, state, rect, detailed) {
       ctx,
       geo.x + (x + 0.5) * cellW,
       geo.y + (y + 0.5) * cellH,
-      Math.max(13, s * 0.95),
+      Math.max(19, s * 1.25),
       0.95,
     );
     // Chalk needs a dark edge to read on cream parchment.
     ctx.save();
     ctx.strokeStyle = "rgba(34,48,58,0.55)";
     ctx.lineWidth = 1.6;
-    const c = Math.max(13, s * 0.95) / 2;
+    const c = Math.max(19, s * 1.25) / 2;
     const cxp = geo.x + (x + 0.5) * cellW;
     const cyp = geo.y + (y + 0.5) * cellH;
     ctx.beginPath();
@@ -157,7 +157,7 @@ function drawParchmentMaze(ctx, state, rect, detailed) {
   for (const key of maze.keys) {
     if (key.taken || !state.explored.has(key.cell)) continue;
     const { x, y } = cellXY(maze, key.cell);
-    drawKeyIcon(ctx, geo.x + (x + 0.5) * cellW, geo.y + (y + 0.5) * cellH, Math.max(22, s * 1.5), true);
+    drawKeyIcon(ctx, geo.x + (x + 0.5) * cellW, geo.y + (y + 0.5) * cellH, Math.max(32, s * 2), true);
   }
   for (const gate of maze.gates) {
     if (!state.explored.has(gate.cell)) continue;
@@ -165,12 +165,12 @@ function drawParchmentMaze(ctx, state, rect, detailed) {
     const gx = geo.x + (x + 0.5) * cellW;
     const gy = geo.y + (y + 0.5) * cellH;
     ctx.fillStyle = gate.open ? "#7a8a94" : "#46525e";
-    const gw = Math.max(15, s * 1.05);
+    const gw = Math.max(24, s * 1.5);
     ctx.fillRect(gx - gw / 2, gy - gw * 0.62, gw, gw * 1.24);
     if (!gate.open) {
       ctx.fillStyle = "#e8a24c";
       ctx.beginPath();
-      ctx.arc(gx, gy, Math.max(5, s * 0.3), 0, Math.PI * 2);
+      ctx.arc(gx, gy, Math.max(8, s * 0.45), 0, Math.PI * 2);
       ctx.fill();
     }
   }
@@ -179,17 +179,21 @@ function drawParchmentMaze(ctx, state, rect, detailed) {
   const exit = cellXY(maze, maze.exit);
   const ex = geo.x + (exit.x + 0.5) * cellW;
   const ey = geo.y + (exit.y + 0.5) * cellH;
-  ctx.fillStyle = "rgba(255,213,74,0.4)";
+  ctx.fillStyle = "rgba(255,190,40,0.55)";
   ctx.beginPath();
-  ctx.arc(ex, ey, Math.max(15, s * 1.05), 0, Math.PI * 2);
+  ctx.arc(ex, ey, Math.max(26, s * 1.7), 0, Math.PI * 2);
   ctx.fill();
-  drawStar(ctx, ex, ey, Math.max(12, s * 0.85), "#f2b81e");
+  ctx.fillStyle = "#6a4208";
+  ctx.beginPath();
+  ctx.arc(ex, ey, Math.max(21, s * 1.35), 0, Math.PI * 2);
+  ctx.fill();
+  drawStar(ctx, ex, ey, Math.max(19, s * 1.2), "#ffd54a");
   if (detailed) {
-    ctx.fillStyle = "#6a4a08";
-    ctx.font = "900 21px Georgia, serif";
+    ctx.fillStyle = "#ffe9a8";
+    ctx.font = "900 30px Georgia, serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    const labelY = Math.max(rect.y + 16, ey - Math.max(24, s * 1.5));
+    const labelY = Math.max(rect.y + 22, ey - Math.max(38, s * 2.1));
     ctx.fillText("EXIT", ex, labelY);
   }
 
@@ -197,15 +201,20 @@ function drawParchmentMaze(ctx, state, rect, detailed) {
   const px = geo.x + state.player.x * cellW;
   const py = geo.y + state.player.y * cellH;
   const pulse = 1 + 0.22 * Math.sin(state.time * 5);
-  ctx.fillStyle = "rgba(200,67,43,0.35)";
+  ctx.fillStyle = "rgba(230,60,35,0.4)";
   ctx.beginPath();
-  ctx.arc(px, py, Math.max(13, s * 0.95) * pulse, 0, Math.PI * 2);
+  ctx.arc(px, py, Math.max(22, s * 1.5) * pulse, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = "#c8432b";
-  ctx.strokeStyle = "#ffffff";
-  ctx.lineWidth = 3;
+  ctx.strokeStyle = "#e63c23";
+  ctx.lineWidth = 5;
   ctx.beginPath();
-  ctx.arc(px, py, Math.max(8, s * 0.58), 0, Math.PI * 2);
+  ctx.arc(px, py, Math.max(19, s * 1.3) * pulse, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.fillStyle = "#e63c23";
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.arc(px, py, Math.max(13, s * 0.9), 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
   return geo;
@@ -214,20 +223,27 @@ function drawParchmentMaze(ctx, state, rect, detailed) {
 // The gold dashed trail of everywhere the keeper has walked.
 export function drawRouteTrail(ctx, state, geo) {
   if (state.trail.length < 2) return;
+  const trace = () => {
+    ctx.beginPath();
+    state.trail.forEach((index, i) => {
+      const { x, y } = cellXY(state.maze, index);
+      const px = geo.x + (x + 0.5) * geo.sx;
+      const py = geo.y + (y + 0.5) * geo.sy;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    });
+    ctx.stroke();
+  };
   ctx.save();
-  ctx.strokeStyle = "#d99a16";
-  ctx.lineWidth = Math.max(3, geo.scale * 0.24);
-  ctx.setLineDash([geo.scale * 0.55, geo.scale * 0.4]);
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
-  ctx.beginPath();
-  state.trail.forEach((index, i) => {
-    const { x, y } = cellXY(state.maze, index);
-    const px = geo.x + (x + 0.5) * geo.sx;
-    const py = geo.y + (y + 0.5) * geo.sy;
-    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-  });
-  ctx.stroke();
+  ctx.strokeStyle = "rgba(90,52,8,0.9)";
+  ctx.lineWidth = Math.max(11, geo.scale * 0.72);
+  ctx.setLineDash([]);
+  trace();
+  ctx.strokeStyle = "#ffb400";
+  ctx.lineWidth = Math.max(7, geo.scale * 0.46);
+  ctx.setLineDash([Math.max(14, geo.scale * 0.95), Math.max(6, geo.scale * 0.38)]);
+  trace();
   ctx.restore();
 }
 
@@ -238,9 +254,9 @@ export function drawFillingParchmentMap(ctx, state) {
   ctx.fillStyle = "#22303a";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.font = "900 30px Georgia, serif";
+  ctx.font = "900 38px Georgia, serif";
   ctx.fillText("MAP " + exploredPercent(state) + "%", VIEW.mapX + VIEW.mapW / 2, VIEW.mapY + 34);
-  ctx.font = "700 19px Georgia, serif";
+  ctx.font = "800 21px Georgia, serif";
   ctx.fillStyle = "#5a4a2c";
   ctx.fillText(state.level.name.toUpperCase(), VIEW.mapX + VIEW.mapW / 2, VIEW.mapY + 60);
   ctx.restore();
@@ -261,7 +277,7 @@ export function drawFillingParchmentMap(ctx, state) {
   ctx.fill();
   ctx.fillStyle = "#22303a";
   ctx.fillText("YOU", VIEW.mapX + 204, ly);
-  ctx.fillStyle = "#5a6a72";
+  ctx.fillStyle = "#33525e";
   ctx.fillRect(VIEW.mapX + 248, ly - 9, 18, 18);
   ctx.fillStyle = "#22303a";
   ctx.fillText("FOG", VIEW.mapX + 296, ly);
@@ -279,31 +295,31 @@ export function drawFullMapOverlay(ctx, state) {
   ctx.fillStyle = "#22303a";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.font = "900 42px Georgia, serif";
+  ctx.font = "900 56px Georgia, serif";
   const title = state.level.name.toUpperCase() + " — MAP " + exploredPercent(state) + "%";
-  ctx.fillText(title, VIEW.width / 2, VIEW.hudH + 58);
+  ctx.fillText(title, VIEW.width / 2, VIEW.hudH + 54);
 
   drawParchmentMaze(ctx, state, fullMapRect(), true);
 
-  const ly = VIEW.height - 84;
-  ctx.font = "800 23px Georgia, serif";
+  const ly = VIEW.height - 78;
+  ctx.font = "800 28px Georgia, serif";
   ctx.fillStyle = "#22303a";
   const items = [
-    { x: 210, label: "EXIT" },
-    { x: 400, label: "YOU" },
-    { x: 570, label: "KEY" },
-    { x: 750, label: "CHALK" },
-    { x: 990, label: "UNEXPLORED" },
+    { x: 235, label: "EXIT" },
+    { x: 435, label: "YOU" },
+    { x: 620, label: "KEY" },
+    { x: 810, label: "CHALK" },
+    { x: 1045, label: "UNEXPLORED" },
   ];
-  drawStar(ctx, items[0].x - 52, ly, 15, "#f2b81e");
+  drawStar(ctx, items[0].x - 64, ly, 19, "#f2b81e");
   ctx.fillStyle = "#c8432b";
   ctx.beginPath();
-  ctx.arc(items[1].x - 46, ly, 11, 0, Math.PI * 2);
+  ctx.arc(items[1].x - 58, ly, 14, 0, Math.PI * 2);
   ctx.fill();
-  drawKeyIcon(ctx, items[2].x - 48, ly, 34, true);
-  drawChalkCross(ctx, items[3].x - 56, ly, 26);
-  ctx.fillStyle = "#5a6a72";
-  ctx.fillRect(items[4].x - 118, ly - 13, 26, 26);
+  drawKeyIcon(ctx, items[2].x - 58, ly, 36, true);
+  drawChalkCross(ctx, items[3].x - 72, ly, 28);
+  ctx.fillStyle = "#33525e";
+  ctx.fillRect(items[4].x - 142, ly - 15, 30, 30);
   ctx.fillStyle = "#22303a";
   for (const item of items) ctx.fillText(item.label, item.x, ly);
   ctx.restore();

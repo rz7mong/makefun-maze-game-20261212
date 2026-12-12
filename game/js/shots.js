@@ -119,7 +119,7 @@ function visibleCells(state) {
 }
 
 // Cover: mid-run in the dusk hedge, flare ring expanding, keeper in the
-// left third leaning into the run, gold exit beam top-right, half-filled
+// left third leaning into the run, gold exit beam top-right, nearly filled
 // parchment map, chalk in a dead end, an oil bottle glinting nearby.
 export function stageCoverShot(api) {
   const { state, loadLevel } = api;
@@ -132,19 +132,21 @@ export function stageCoverShot(api) {
     for (let x = 0; x < maze.cols; x++) {
       const dx = exit.x - x;
       const dy = y - exit.y;
-      if (dx < 6.5 || dx > 10 || dy < 3.5 || dy > 7) continue;
+      if (dx < 6 || dx > 8.5 || dy < 3 || dy > 5.5) continue;
       const cell = cellIndex(maze, x, y);
       const path = bfsPath(maze, maze.start, cell, null);
       if (!path || path.length < 35) continue;
-      const score = Math.abs(dx - 8.2) + Math.abs(dy - 5) - Math.min(path.length, 90) * 0.01;
+      const score = Math.abs(dx - 7.2) + Math.abs(dy - 4.2) - Math.min(path.length, 90) * 0.01;
       if (!best || score < best.score) best = { cell, x, y, score };
     }
   }
   const playerCell = best ? best.cell : cellIndex(maze, 8, 6);
   walkTrailTo(state, playerCell);
   placePlayer(state, playerCell, 0.85, -0.5);
-  clampCamera(state, state.player.x - 4.1, state.player.y - 6.4);
-  fillExploredTo(state, 46, (x, y) => (x - y) * 0.06);
+  // Camera rises above the hedge top: the full exit gate, its beam and
+  // the EXIT label all sit inside the frame, keeper in the left third.
+  clampCamera(state, exit.x + 0.5 - 11.6, -1.9, -1.9);
+  fillExploredTo(state, 64, (x, y) => (y * 1.1 - x * 1.5), 4);
 
   const visible = visibleCells(state);
   const chalkSpot = visible.find(
@@ -161,12 +163,12 @@ export function stageCoverShot(api) {
     maze.oilBottles[0].taken = false;
     state.explored.add(bottleSpot);
   }
-  // Re-trim to exactly 46% after forcing the chalk and bottle visible.
-  fillExploredKeeping(state, 46, [chalkSpot, bottleSpot, playerCell]);
+  // Re-trim to exactly 64% after forcing the chalk and bottle visible.
+  fillExploredKeeping(state, 64, [chalkSpot, bottleSpot, playerCell]);
 
   state.flareT = 0.65;
   state.flareAge = 0.55;
-  setRunStats(state, 97, 214, 4, 60);
+  setRunStats(state, 97, 214, 4, 58);
   state.time = 12.4;
   return state;
 }
@@ -186,35 +188,35 @@ function fillExploredKeeping(state, percent, keep) {
   }
 }
 
-// Full parchment map of the Locked Court: 78% explored, fog gathered in
+// Full parchment map of the Locked Court: 84% explored, fog gathered in
 // the north-east corner, gold trail from the start flag to the keeper,
 // exit star at the fog edge, four chalk marks, key and locked gate drawn.
 export function stageMapShot(api) {
   const { state, loadLevel } = api;
   loadLevel(2);
   const maze = state.maze;
-  const playerCell = cellIndex(maze, 17, 13);
+  const playerCell = cellIndex(maze, 20, 10);
   walkTrailTo(state, playerCell);
   placePlayer(state, playerCell, 0.7, -0.7);
   state.player.moving = false;
 
   // Fog bias: cells toward the north-east stay unexplored longest, so
-  // the remaining 22% of fog gathers in that one corner.
-  fillExploredTo(state, 78, (x, y) => (x - y * 1.35) * 7, 2);
+  // the remaining 16% of fog gathers in that one corner only.
+  fillExploredTo(state, 84, (x, y) => (x * 1.5 - y * 2.4) * 6, 1);
   // The exit star sits at the fog edge: its cell stays in fog.
   const keep = [playerCell];
   for (const key of maze.keys) keep.push(key.cell);
   for (const gate of maze.gates) keep.push(gate.cell);
   state.explored.delete(maze.exit);
-  fillExploredKeeping(state, 78, keep);
-  // Top back up to 78% from the south-west if deleting the exit dropped us.
-  const target = Math.round(0.78 * maze.cols * maze.rows);
+  fillExploredKeeping(state, 84, keep);
+  // Top back up to 84% from the south-west if deleting the exit dropped us.
+  const target = Math.round(0.84 * maze.cols * maze.rows);
   if (state.explored.size < target) {
     const cells = [];
     for (let i = 0; i < maze.cols * maze.rows; i++) {
       if (state.explored.has(i) || i === maze.exit) continue;
       const { x, y } = cellXY(maze, i);
-      cells.push({ index: i, score: x - y * 1.35 });
+      cells.push({ index: i, score: x * 1.5 - y * 2.4 });
     }
     cells.sort((a, b) => a.score - b.score);
     for (const cell of cells) {
@@ -233,7 +235,7 @@ export function stageMapShot(api) {
 
   state.keysHeld = 0;
   state.fullMap = true;
-  setRunStats(state, 192, 486, 6, 55);
+  setRunStats(state, 192, 486, 6, 52);
   state.time = 20.2;
   return state;
 }
@@ -253,9 +255,9 @@ export function stageThornwaterShot(api) {
   const playerCell = approaches.length > 0 ? approaches[0].cell : cellIndex(maze, gateXY.x - 2, gateXY.y);
   walkTrailTo(state, playerCell);
   placePlayer(state, playerCell, 0.9, -0.3);
-  clampCamera(state, gateXY.x - 8.6, gateXY.y - 5.2);
-  fillExploredTo(state, 63, (x, y) => (x - y) * 0.05);
-  fillExploredKeeping(state, 63, [gate.cell, playerCell]);
+  clampCamera(state, gateXY.x - 6.9, gateXY.y - 4.4);
+  fillExploredTo(state, 72, (x, y) => (y - x) * 0.3, 6);
+  fillExploredKeeping(state, 72, [gate.cell, playerCell]);
 
   // Thorn beds beside the gate corridor, guaranteed in frame.
   const visible = visibleCells(state);
@@ -295,7 +297,7 @@ export function stageDawnShot(api) {
   // Camera rises above the hedge top so dawn sky fills the upper frame
   // and the keeper stands visible at the open gate beside the panel.
   clampCamera(state, exit.x - 13.4, exit.y - 3.4, -1.5);
-  fillExploredTo(state, 84, (x, y) => (x - y) * 0.04);
+  fillExploredTo(state, 88, (x, y) => (y - x) * 0.3, 6);
 
   state.finished = true;
   state.timerRunning = false;
@@ -304,7 +306,7 @@ export function stageDawnShot(api) {
   state.timerRunning = false;
   state.finalScore = 6420;
   state.finalStars = 2;
-  state.finalMapPct = 84;
+  state.finalMapPct = 88;
   state.time = 44.1;
   return state;
 }
