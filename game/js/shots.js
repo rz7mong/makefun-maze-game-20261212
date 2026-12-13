@@ -146,7 +146,7 @@ export function stageCoverShot(api) {
   // Camera rises above the hedge top: the full exit gate, its beam and
   // the EXIT label all sit inside the frame, keeper in the left third.
   clampCamera(state, exit.x + 0.5 - 11.6, -1.9, -1.9);
-  fillExploredTo(state, 64, (x, y) => (y * 1.1 - x * 1.5), 4);
+  fillExploredTo(state, 72, (x, y) => (y * 1.1 - x * 1.5), 4);
 
   const visible = visibleCells(state);
   const chalkSpot = visible.find(
@@ -163,11 +163,11 @@ export function stageCoverShot(api) {
     maze.oilBottles[0].taken = false;
     state.explored.add(bottleSpot);
   }
-  // Re-trim to exactly 64% after forcing the chalk and bottle visible.
-  fillExploredKeeping(state, 64, [chalkSpot, bottleSpot, playerCell]);
+  // Re-trim to exactly 72% after forcing the chalk and bottle visible.
+  fillExploredKeeping(state, 72, [chalkSpot, bottleSpot, playerCell]);
 
   state.flareT = 0.65;
-  state.flareAge = 0.55;
+  state.flareAge = 0.4;
   setRunStats(state, 97, 214, 4, 58);
   state.time = 12.4;
   return state;
@@ -202,15 +202,15 @@ export function stageMapShot(api) {
 
   // Fog bias: cells toward the north-east stay unexplored longest, so
   // the remaining 16% of fog gathers in that one corner only.
-  fillExploredTo(state, 84, (x, y) => (x * 1.5 - y * 2.4) * 6, 1);
+  fillExploredTo(state, 90, (x, y) => (x * 1.5 - y * 2.4) * 6, 1);
   // The exit star sits at the fog edge: its cell stays in fog.
   const keep = [playerCell];
   for (const key of maze.keys) keep.push(key.cell);
   for (const gate of maze.gates) keep.push(gate.cell);
   state.explored.delete(maze.exit);
-  fillExploredKeeping(state, 84, keep);
+  fillExploredKeeping(state, 90, keep);
   // Top back up to 84% from the south-west if deleting the exit dropped us.
-  const target = Math.round(0.84 * maze.cols * maze.rows);
+  const target = Math.round(0.90 * maze.cols * maze.rows);
   if (state.explored.size < target) {
     const cells = [];
     for (let i = 0; i < maze.cols * maze.rows; i++) {
@@ -252,12 +252,15 @@ export function stageThornwaterShot(api) {
   const approaches = openNeighbours(maze, gate.cell)
     .map((cell) => ({ cell, ...cellXY(maze, cell) }))
     .sort((a, b) => Math.abs(a.y - gateXY.y) - Math.abs(b.y - gateXY.y) || a.x - b.x);
-  const playerCell = approaches.length > 0 ? approaches[0].cell : cellIndex(maze, gateXY.x - 2, gateXY.y);
+  const approachCell = approaches.length > 0 ? approaches[0].cell : cellIndex(maze, gateXY.x - 2, gateXY.y);
+  const gatePath = bfsPath(maze, maze.start, approachCell, null);
+  const playerCell = gatePath && gatePath.length > 3
+    ? gatePath[gatePath.length - 3] : approachCell;
   walkTrailTo(state, playerCell);
   placePlayer(state, playerCell, 0.9, -0.3);
   clampCamera(state, gateXY.x - 6.9, gateXY.y - 4.4);
-  fillExploredTo(state, 72, (x, y) => (y - x) * 0.3, 6);
-  fillExploredKeeping(state, 72, [gate.cell, playerCell]);
+  fillExploredTo(state, 78, (x, y) => (y - x) * 0.3, 6);
+  fillExploredKeeping(state, 78, [gate.cell, playerCell]);
 
   // Thorn beds beside the gate corridor, guaranteed in frame.
   const visible = visibleCells(state);
@@ -277,7 +280,7 @@ export function stageThornwaterShot(api) {
   state.keysHeld = 1;
   for (const key of maze.keys) key.taken = true;
   state.compassT = 1.6;
-  state.compassAge = 0.55;
+  state.compassAge = 0.42;
   setRunStats(state, 245, 612, 9, 14);
   state.time = 31.7;
   return state;
@@ -297,7 +300,7 @@ export function stageDawnShot(api) {
   // Camera rises above the hedge top so dawn sky fills the upper frame
   // and the keeper stands visible at the open gate beside the panel.
   clampCamera(state, exit.x - 13.4, exit.y - 3.4, -1.5);
-  fillExploredTo(state, 88, (x, y) => (y - x) * 0.3, 6);
+  fillExploredTo(state, 90, (x, y) => (y - x) * 0.3, 6);
 
   state.finished = true;
   state.timerRunning = false;
@@ -306,7 +309,7 @@ export function stageDawnShot(api) {
   state.timerRunning = false;
   state.finalScore = 6420;
   state.finalStars = 2;
-  state.finalMapPct = 88;
+  state.finalMapPct = 90;
   state.time = 44.1;
   return state;
 }

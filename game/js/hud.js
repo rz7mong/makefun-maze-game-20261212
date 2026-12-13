@@ -89,21 +89,6 @@ export function drawRunHud(ctx, state) {
     ctx.font = "900 20px Georgia, serif";
     ctx.textAlign = "center";
     ctx.fillText("OIL LOW!", oilX + 174, 17);
-    if (!state.fullMap) {
-      // Banner over the hedge: critical oil must read in a thumbnail.
-      const bw = 340;
-      const bx = VIEW.playX + 30;
-      ctx.fillStyle = "rgba(180,26,18," + blink.toFixed(3) + ")";
-      roundedRect(ctx, bx, VIEW.playY + 14, bw, 58, 16);
-      ctx.fill();
-      ctx.strokeStyle = "#ffd54a";
-      ctx.lineWidth = 4;
-      roundedRect(ctx, bx, VIEW.playY + 14, bw, 58, 16);
-      ctx.stroke();
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "900 38px Georgia, serif";
-      ctx.fillText("! OIL LOW !", bx + bw / 2, VIEW.playY + 45);
-    }
   }
   ctx.restore();
 }
@@ -150,10 +135,10 @@ export function drawToolBar(ctx, state) {
 // Parchment results over the dawn maze: effort numbers, stars, score,
 // and the NEXT MAZE button (its rectangle is returned for clicks).
 export function drawResultsPanel(ctx, state) {
-  const w = 648;
-  const h = 478;
-  const x = VIEW.playX + (VIEW.playW - w) / 2 - 46;
-  const y = VIEW.playY + 84;
+  const w = 604;
+  const h = 448;
+  const x = VIEW.playX + (VIEW.playW - w) / 2 - 72;
+  const y = VIEW.playY + 78;
   ctx.save();
   ctx.fillStyle = "rgba(20,34,38,0.35)";
   roundedRect(ctx, x + 8, y + 10, w, h, 18);
@@ -169,12 +154,12 @@ export function drawResultsPanel(ctx, state) {
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillStyle = "#22303a";
-  ctx.font = "900 60px Georgia, serif";
+  ctx.font = "900 56px Georgia, serif";
   ctx.fillText("MAZE CLEARED!", x + w / 2, y + 60);
 
   for (let i = 0; i < 3; i++) {
     const lit = i < state.finalStars;
-    drawStar(ctx, x + w / 2 - 88 + i * 88, y + 136, 40, lit ? "#f2b81e" : "#c9b98e");
+    drawStar(ctx, x + w / 2 - 84 + i * 84, y + 128, 38, lit ? "#f2b81e" : "#c9b98e");
   }
 
   ctx.font = "800 27px Georgia, serif";
@@ -187,7 +172,7 @@ export function drawResultsPanel(ctx, state) {
   ];
   rows.forEach(([label, value], i) => {
     const rx = x + 92 + (i % 2) * 292;
-    const ry = y + 204 + Math.floor(i / 2) * 72;
+    const ry = y + 192 + Math.floor(i / 2) * 68;
     ctx.textAlign = "left";
     ctx.fillStyle = "#7a6440";
     ctx.font = "800 22px Georgia, serif";
@@ -200,10 +185,10 @@ export function drawResultsPanel(ctx, state) {
   ctx.textAlign = "center";
   ctx.fillStyle = "#7a6440";
   ctx.font = "800 19px Georgia, serif";
-  ctx.fillText("SCORE", x + w / 2, y + 316);
+  ctx.fillText("SCORE", x + w / 2, y + 300);
   ctx.fillStyle = "#22303a";
   ctx.font = "900 64px Georgia, serif";
-  ctx.fillText(state.finalScore.toLocaleString("en-US"), x + w / 2, y + 360);
+  ctx.fillText(state.finalScore.toLocaleString("en-US"), x + w / 2, y + 342);
 
   const button = { x: x + w / 2 - 130, y: y + h - 8, w: 260, h: 0 };
   ctx.restore();
@@ -213,9 +198,9 @@ export function drawResultsPanel(ctx, state) {
 // The NEXT MAZE button sits under the panel so the score stays readable;
 // drawn separately because its click rectangle must match exactly.
 export function drawNextMazeButton(ctx, state) {
-  const w = 648;
-  const x = VIEW.playX + (VIEW.playW - w) / 2 - 46;
-  const y = VIEW.playY + 84 + 478 - 82;
+  const w = 604;
+  const x = VIEW.playX + (VIEW.playW - w) / 2 - 72;
+  const y = VIEW.playY + 78 + 448 - 80;
   const button = { x: x + w / 2 - 176, y, w: 352, h: 66 };
   ctx.save();
   ctx.fillStyle = "#1e6b5e";

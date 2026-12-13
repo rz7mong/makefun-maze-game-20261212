@@ -8,7 +8,7 @@ export const MAZE_LEVELS = [
     lantern: 3.5, keys: 0, thorns: 0, oilBottles: 2,
     theme: {
       wall: "#0e3b39", wallLight: "#1e6b5e", wallDark: "#082826",
-      floor: "#f2e3c2", floorShade: "#e3cda0", fog: "#263238",
+      floor: "#f2e3c2", floorShade: "#ead9b4", fog: "#263238",
       sky: "#2b4a5a", accent: "#ffb347",
     },
   },
@@ -28,7 +28,7 @@ export const MAZE_LEVELS = [
     lantern: 3.0, keys: 1, thorns: 0, oilBottles: 3,
     theme: {
       wall: "#143c34", wallLight: "#256d57", wallDark: "#0a2822",
-      floor: "#f2e3c2", floorShade: "#e0c896", fog: "#263238",
+      floor: "#f2e3c2", floorShade: "#e9d6ae", fog: "#263238",
       sky: "#2b4a5a", accent: "#ffb347",
     },
   },
@@ -38,7 +38,7 @@ export const MAZE_LEVELS = [
     lantern: 2.8, keys: 1, thorns: 26, oilBottles: 3,
     theme: {
       wall: "#2f5a78", wallLight: "#6fa3c4", wallDark: "#1d3d54",
-      floor: "#e8b478", floorShade: "#cf9257", fog: "#1d2a36",
+      floor: "#dfa96e", floorShade: "#d29c60", fog: "#1d2a36",
       sky: "#33566e", accent: "#e08a4c",
     },
   },

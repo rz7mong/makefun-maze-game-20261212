@@ -2,7 +2,7 @@
 // slate fog where you have not been, a gold dashed route trail, the red
 // keeper dot, the gold exit star, chalk, keys and gates. Always on the
 // right of the playfield, and full-screen on M.
-import { WALL_N, WALL_W, cellIndex, cellXY } from "./maze.js";
+import { WALL_N, WALL_W, cellHash, cellIndex, cellXY } from "./maze.js";
 import { exploredPercent } from "./fog.js";
 import { VIEW, drawStar, drawChalkCross, drawKeyIcon } from "./render.js";
 
@@ -81,11 +81,32 @@ function drawParchmentMaze(ctx, state, rect, detailed) {
       const px = geo.x + x * cellW;
       const py = geo.y + y * cellH;
       if (state.explored.has(index)) {
-        ctx.fillStyle = (x + y) % 2 === 0 ? theme.floor : theme.floorShade;
+        ctx.fillStyle = theme.floor;
+        ctx.fillRect(px, py, cellW + 0.6, cellH + 0.6);
+        if ((x + y) % 2 === 1) {
+          ctx.globalAlpha = 0.5;
+          ctx.fillStyle = theme.floorShade;
+          ctx.fillRect(px, py, cellW + 0.6, cellH + 0.6);
+          ctx.globalAlpha = 1;
+        }
       } else {
-        ctx.fillStyle = "#33525e";
+        const wash = cellHash(x, y, 163);
+        ctx.fillStyle = wash > 0.66 ? "#3d5f6b" : wash > 0.33 ? "#355664" : "#2e4e5c";
+        ctx.fillRect(px, py, cellW + 0.6, cellH + 0.6);
+        ctx.strokeStyle = "rgba(220,238,230,0.10)";
+        ctx.lineWidth = Math.max(1, s * 0.07);
+        ctx.beginPath();
+        const off = cellHash(x, y, 167) * cellW * 0.7;
+        ctx.moveTo(px + off, py + cellH);
+        ctx.lineTo(px + off + cellW * 0.75, py);
+        ctx.stroke();
+        if (cellHash(x, y, 173) > 0.78) {
+          ctx.fillStyle = "rgba(220,238,230,0.06)";
+          ctx.beginPath();
+          ctx.ellipse(px + cellW / 2, py + cellH / 2, cellW * 0.55, cellH * 0.34, 0.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
-      ctx.fillRect(px, py, cellW + 0.6, cellH + 0.6);
     }
   }
 
@@ -237,12 +258,14 @@ export function drawRouteTrail(ctx, state, geo) {
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
   ctx.strokeStyle = "rgba(90,52,8,0.9)";
-  ctx.lineWidth = Math.max(11, geo.scale * 0.72);
+  ctx.lineWidth = Math.max(10, geo.scale * 0.64);
   ctx.setLineDash([]);
   trace();
   ctx.strokeStyle = "#ffb400";
-  ctx.lineWidth = Math.max(7, geo.scale * 0.46);
-  ctx.setLineDash([Math.max(14, geo.scale * 0.95), Math.max(6, geo.scale * 0.38)]);
+  ctx.lineWidth = Math.max(6.5, geo.scale * 0.42);
+  trace();
+  ctx.strokeStyle = "rgba(255,240,190,0.85)";
+  ctx.lineWidth = Math.max(2, geo.scale * 0.14);
   trace();
   ctx.restore();
 }
